@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guiding Questions - Median &amp; Modus</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&amp;family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .font-heading { font-family: 'Merriweather', Georgia, serif; }
+    .font-body { font-family: 'Lato', sans-serif; }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes bounce-light {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .animate-fade-in-down { animation: fadeInDown 0.8s ease-out; }
+    .animate-fade-in-up { animation: fadeInUp 0.8s ease-out 0.2s both; }
+    .animate-slide-in-left { animation: slideInLeft 0.8s ease-out 0.3s both; }
+    .animate-slide-in-right { animation: slideInRight 0.8s ease-out 0.4s both; }
+    .animate-bounce-light { animation: bounce-light 3s ease-in-out infinite; }
+
+    .serabi-bg {
+      background: linear-gradient(135deg, #FDF6EC 0%, #FFFCF5 100%);
+      position: relative;
+    }
+    .serabi-bg::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(196, 145, 68, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(196, 145, 68, 0.02) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .guiding-card {
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .guiding-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 40px rgba(196, 145, 68, 0.15);
+    }
+
+    .card-number {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: #FDF6EC;
+      background: linear-gradient(135deg, #C49144 0%, #A07432 100%);
+      flex-shrink: 0;
+    }
+
+    .answer-box {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .answer-box.show {
+      max-height: 600px;
+    }
+
+    .toggle-btn {
+      background: linear-gradient(135deg, #C49144 0%, #A07432 100%);
+      color: #FDF6EC;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+    .toggle-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(196, 145, 68, 0.3);
+    }
+
+    .icon-wrapper {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      background-color: #C49144;
+      color: #FDF6EC;
+    }
+
+    .tip-box {
+      background: linear-gradient(135deg, #F5DFA0 0%, #FFFCF5 100%);
+      border-left: 4px solid #C49144;
+      padding: 16px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    .step-indicator {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      background-color: #C49144;
+      color: #FDF6EC;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 32px;
+      font-weight: bold;
+      font-size: 14px;
+      margin-right: 8px;
+    }
+
+    .concept-box {
+      background-color: #FFFCF5;
+      border: 2px solid #E8D5B0;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 8px 0;
+    }
+
+    .example-highlight {
+      background-color: #F5DFA0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      color: #A07432;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .answer-box.show .answer-content {
+      animation: slideDown 0.4s ease;
+    }
+
+    .learning-path {
+      background: linear-gradient(135deg, #F5DFA0 0%, #FDF6EC 100%);
+      border: 2px solid #C49144;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .path-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .path-step:last-child {
+      margin-bottom: 0;
+    }
+
+    .icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #C49144 0%, #A07432 100%);
+      color: #FDF6EC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body">
+  <div id="app-wrapper" class="w-full h-full overflow-auto serabi-bg">
+   <div class="max-w-4xl mx-auto px-5 py-12 relative z-10"><!-- Header -->
+    <div class="animate-fade-in-down text-center mb-12">
+     <div class="badge mb-4">
+      <i data-lucide="compass" style="width: 14px; height: 14px; display: inline-block; margin-right: 6px; vertical-align: text-bottom;"></i> GUIDING QUESTIONS
+     </div>
+     <h1 class="font-heading text-5xl md:text-6xl font-bold leading-tight mb-4" id="el-main-title" style="color: #3B2412;">Pertanyaan Penuntun</h1>
+     <p class="text-xl md:text-2xl" id="el-subtitle" style="color: #8B6F4E;">Memahami Median &amp; Modus Serabi Ngampin</p>
+     <div class="flex justify-center gap-2 mt-6">
+      <div style="width: 60px; height: 4px; background-color: #C49144; border-radius: 2px;"></div>
+      <div style="width: 60px; height: 4px; background-color: #D4A574; border-radius: 2px; opacity: 0.6;"></div>
+      <div style="width: 60px; height: 4px; background-color: #E8D5B0; border-radius: 2px; opacity: 0.4;"></div>
+     </div>
+    </div><!-- Intro Box -->
+    <div class="animate-fade-in-up rounded-2xl p-8 mb-10" style="background-color: #FFFCF5; border-left: 5px solid #C49144; box-shadow: 0 4px 12px rgba(196, 145, 68, 0.08);">
+     <div class="flex items-start gap-4">
+      <div class="icon-wrapper" style="background-color: #F5DFA0;">
+       💡
+      </div>
+      <div>
+       <h3 class="font-heading font-bold text-lg mb-2" style="color: #C49144;">Apa Itu Guiding Questions?</h3>
+       <p class="leading-relaxed" id="el-intro-text" style="color: #5C3D1E;">Pertanyaan penuntun (guiding questions) adalah pertanyaan-pertanyaan yang dirancang untuk membimbingmu memahami konsep median dan modus secara bertahap. Setiap pertanyaan akan membantu kamu menggali pemahaman lebih dalam tentang bagaimana kedua konsep ini digunakan dalam kehidupan nyata, khususnya dalam data penjualan Serabi Ngampin. 📊</p>
+      </div>
+     </div>
+    </div><!-- Learning Path -->
+    <div class="learning-path animate-slide-in-left">
+     <div class="flex items-center gap-3 mb-4">
+      <div class="icon-circle">
+       🎯
+      </div>
+      <h3 class="font-heading font-bold text-lg" style="color: #3B2412;">Jalur Pembelajaran</h3>
+     </div>
+     <div class="path-step"><span class="step-indicator">1</span>
+      <div>
+       <p style="color: #3B2412; font-weight: 600;">Memahami Median</p>
+       <p style="color: #5C3D1E; font-size: 14px;">Belajar apa itu median dan cara menemukannya</p>
+      </div>
+     </div>
+     <div class="path-step"><span class="step-indicator">2</span>
+      <div>
+       <p style="color: #3B2412; font-weight: 600;">Memahami Modus</p>
+       <p style="color: #5C3D1E; font-size: 14px;">Belajar apa itu modus dan cara menemukannya</p>
+      </div>
+     </div>
+     <div class="path-step"><span class="step-indicator">3</span>
+      <div>
+       <p style="color: #3B2412; font-weight: 600;">Membandingkan Median &amp; Modus</p>
+       <p style="color: #5C3D1E; font-size: 14px;">Memahami perbedaan dan kegunaan keduanya</p>
+      </div>
+     </div>
+     <div class="path-step"><span class="step-indicator">4</span>
+      <div>
+       <p style="color: #3B2412; font-weight: 600;">Aplikasi Praktis</p>
+       <p style="color: #5C3D1E; font-size: 14px;">Menggunakan median dan modus untuk keputusan bisnis</p>
+      </div>
+     </div>
+    </div><!-- Guiding Questions -->
+    <div class="mb-10">
+     <h2 class="font-heading text-3xl font-bold text-center mb-8" style="color: #3B2412;">📚 Lima Pertanyaan Penuntun</h2><!-- Q1 -->
+     <div class="guiding-card mb-6" style="background-color: #FFFCF5; border: 2px solid #E8D5B0; padding: 24px;">
+      <div class="flex items-start gap-4 cursor-pointer" onclick="toggleAnswer(this)">
+       <div class="card-number">
+        1️⃣
+       </div>
+       <div style="flex: 1;">
+        <p class="badge mb-3">PEMAHAMAN KONSEP</p>
+        <h3 class="font-heading font-bold text-lg mb-2" style="color: #3B2412;">Apa itu median? Mengapa disebut "nilai tengah"?</h3>
+        <p style="color: #5C3D1E; line-height: 1.6;">Data penjualan Serabi Ngampin: 20, 25, 30, 25, 35, 25, 40, 30, 25, 28 porsi. Jika kita urutkan dari terkecil ke terbesar, nilai apa yang berada di tengah?</p>
+       </div><i data-lucide="chevron-down" style="width: 24px; height: 24px; color: #C49144; flex-shrink: 0;"></i>
+      </div>
+      <div class="answer-box mt-4">
+       <div class="answer-content">
+        <div style="background: linear-gradient(135deg, #F5DFA0 0%, #FFFCF5 100%); padding: 20px; border-radius: 8px; border-left: 4px solid #C49144;">
+         <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px;">💡 Jawaban &amp; Penjelasan:</p>
+         <p style="color: #5C3D1E; line-height: 1.8; margin-bottom: 12px;"><strong>Median adalah nilai tengah</strong> dari sekumpulan data yang sudah diurutkan dari terkecil ke terbesar (atau sebaliknya).</p>
+         <div class="concept-box">
+          <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">📊 Contoh dengan Data Serabi:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;">Data asli: 20, 25, 30, 25, 35, 25, 40, 30, 25, 28</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;">Data terurut: <span class="example-highlight">20, 25, 25, 25, 25, 28, 30, 30, 35, 40</span></p>
+          <p style="color: #5C3D1E; font-size: 14px;">Ada 10 data, jadi nilai tengah adalah antara data ke-5 dan ke-6 = (25 + 28) ÷ 2 = <span class="example-highlight">26,5 porsi</span></p>
+         </div>
+         <p style="color: #5C3D1E; line-height: 1.8; margin-top: 12px;"><strong>Mengapa disebut "nilai tengah"?</strong> Karena median membagi data menjadi dua bagian yang sama besar. Ada 5 data di bawah 26,5 dan 5 data di atasnya!</p>
+         <div class="tip-box">
+          <p style="color: #A07432; font-weight: 600;"><i data-lucide="lightbulb" style="width: 14px; height: 14px; display: inline; vertical-align: text-bottom;"></i> Keuntungan Median:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-top: 6px;">Median tidak terpengaruh oleh nilai yang sangat besar atau sangat kecil (outlier). Jadi lebih "adil" untuk menggambarkan data yang tidak merata!</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Q2 -->
+     <div class="guiding-card mb-6" style="background-color: #FFFCF5; border: 2px solid #E8D5B0; padding: 24px;">
+      <div class="flex items-start gap-4 cursor-pointer" onclick="toggleAnswer(this)">
+       <div class="card-number">
+        2️⃣
+       </div>
+       <div style="flex: 1;">
+        <p class="badge mb-3">PEMAHAMAN KONSEP</p>
+        <h3 class="font-heading font-bold text-lg mb-2" style="color: #3B2412;">Apa itu modus? Mengapa disebut "yang paling sering muncul"?</h3>
+        <p style="color: #5C3D1E; line-height: 1.6;">Dari data penjualan Serabi: 20, 25, 30, 25, 35, 25, 40, 30, 25, 28 porsi. Nilai berapa yang paling banyak muncul?</p>
+       </div><i data-lucide="chevron-down" style="width: 24px; height: 24px; color: #C49144; flex-shrink: 0;"></i>
+      </div>
+      <div class="answer-box mt-4">
+       <div class="answer-content">
+        <div style="background: linear-gradient(135deg, #F5DFA0 0%, #FFFCF5 100%); padding: 20px; border-radius: 8px; border-left: 4px solid #C49144;">
+         <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px;">💡 Jawaban &amp; Penjelasan:</p>
+         <p style="color: #5C3D1E; line-height: 1.8; margin-bottom: 12px;"><strong>Modus adalah nilai yang paling sering muncul</strong> dalam sebuah data. Modus menunjukkan pola atau tren yang paling umum terjadi.</p>
+         <div class="concept-box">
+          <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">📊 Contoh dengan Data Serabi:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;">Data asli: 20, 25, 30, 25, 35, 25, 40, 30, 25, 28</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;">Mari hitung frekuensi:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">• 20 muncul 1 kali</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">• 25 muncul <span class="example-highlight">4 kali</span> ✓ PALING BANYAK!</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">• 30 muncul 2 kali</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">• 35 muncul 1 kali</p>
+          <p style="color: #5C3D1E; font-size: 14px;">• 40 muncul 1 kali, 28 muncul 1 kali</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-top: 8px;"><strong>Jadi, Modus = <span class="example-highlight">25 porsi</span></strong></p>
+         </div>
+         <p style="color: #5C3D1E; line-height: 1.8; margin-top: 12px;"><strong>Mengapa penting?</strong> Nilai 25 porsi paling sering terjual. Ini menunjukkan pola pembelian yang konsisten dari pelanggan!</p>
+         <div class="tip-box">
+          <p style="color: #A07432; font-weight: 600;"><i data-lucide="lightbulb" style="width: 14px; height: 14px; display: inline; vertical-align: text-bottom;"></i> Keuntungan Modus:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-top: 6px;">Modus menunjukkan apa yang paling sering terjadi. Perfect untuk memahami pola kebiasaan pelanggan dan tren penjualan!</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Q3 -->
+     <div class="guiding-card mb-6" style="background-color: #FFFCF5; border: 2px solid #E8D5B0; padding: 24px;">
+      <div class="flex items-start gap-4 cursor-pointer" onclick="toggleAnswer(this)">
+       <div class="card-number">
+        3️⃣
+       </div>
+       <div style="flex: 1;">
+        <p class="badge mb-3">ANALISIS PERBANDINGAN</p>
+        <h3 class="font-heading font-bold text-lg mb-2" style="color: #3B2412;">Apa perbedaan antara median (26,5) dan modus (25) dalam data penjualan Serabi?</h3>
+        <p style="color: #5C3D1E; line-height: 1.6;">Kenapa hasilnya berbeda? Apa makna perbedaan ini untuk penjual?</p>
+       </div><i data-lucide="chevron-down" style="width: 24px; height: 24px; color: #C49144; flex-shrink: 0;"></i>
+      </div>
+      <div class="answer-box mt-4">
+       <div class="answer-content">
+        <div style="background: linear-gradient(135deg, #F5DFA0 0%, #FFFCF5 100%); padding: 20px; border-radius: 8px; border-left: 4px solid #C49144;">
+         <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px;">💡 Jawaban &amp; Penjelasan:</p>
+         <div class="concept-box">
+          <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">📊 Perbandingan Median vs Modus:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;"><strong>Median = 26,5</strong> → Nilai tengah yang "seimbang"</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 12px;"><strong>Modus = 25</strong> → Nilai yang paling sering terjadi</p>
+          <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">Mengapa berbeda?</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;">• Median lebih "merata" karena memperhitungkan semua nilai (termasuk 40 yang tinggi)</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;">• Modus lebih "fokus" karena hanya melihat nilai yang paling sering terjadi</p>
+          <p style="color: #5C3D1E; font-size: 14px;">• Perbedaan ini kecil (26,5 vs 25), artinya data cukup konsisten!</p>
+         </div>
+         <p style="color: #5C3D1E; line-height: 1.8; margin-top: 12px;"><strong>Makna untuk Penjual:</strong></p>
+         <div class="concept-box">
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">✓ Penjual bisa memproduksi <strong>25 porsi</strong> sebagai target standar (menggunakan modus)</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">✓ Atau <strong>26-27 porsi</strong> sebagai target yang lebih "aman" (menggunakan median)</p>
+          <p style="color: #5C3D1E; font-size: 14px;">✓ Kedua angka ini dekat, jadi penjual bisa percaya diri dengan strategi produksi apapun!</p>
+         </div>
+         <div class="tip-box">
+          <p style="color: #A07432; font-weight: 600;"><i data-lucide="lightbulb" style="width: 14px; height: 14px; display: inline; vertical-align: text-bottom;"></i> Tips Penggunaan:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-top: 6px;">Jika median dan modus jauh berbeda, berarti ada "gangguan" dalam data. Jika dekat, berarti data konsisten dan bisa dipercaya!</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Q4 -->
+     <div class="guiding-card mb-6" style="background-color: #FFFCF5; border: 2px solid #E8D5B0; padding: 24px;">
+      <div class="flex items-start gap-4 cursor-pointer" onclick="toggleAnswer(this)">
+       <div class="card-number">
+        4️⃣
+       </div>
+       <div style="flex: 1;">
+        <p class="badge mb-3">APLIKASI PRAKTIS</p>
+        <h3 class="font-heading font-bold text-lg mb-2" style="color: #3B2412;">Kapan penjual harus menggunakan median, dan kapan menggunakan modus?</h3>
+        <p style="color: #5C3D1E; line-height: 1.6;">Bayangkan situasi berbeda: ada hari dengan penjualan sangat tinggi (40 porsi) dan hari dengan penjualan rendah (20 porsi). Apa yang sebaiknya penjual perhatikan?</p>
+       </div><i data-lucide="chevron-down" style="width: 24px; height: 24px; color: #C49144; flex-shrink: 0;"></i>
+      </div>
+      <div class="answer-box mt-4">
+       <div class="answer-content">
+        <div style="background: linear-gradient(135deg, #F5DFA0 0%, #FFFCF5 100%); padding: 20px; border-radius: 8px; border-left: 4px solid #C49144;">
+         <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px;">💡 Jawaban &amp; Penjelasan:</p>
+         <div class="concept-box">
+          <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">📊 Kapan Menggunakan Median?</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">✓ Ketika ada nilai yang sangat ekstrem (jauh berbeda dari yang lain)</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">✓ Untuk menentukan target produksi yang "aman" dan tidak terpengaruh hari-hari istimewa</p>
+          <p style="color: #5C3D1E; font-size: 14px;">✓ Contoh: 1 hari ada penjualan 100 porsi (hari festival), jangan sampai penjual kebingungan!</p>
+         </div>
+         <div class="concept-box">
+          <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">📊 Kapan Menggunakan Modus?</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">✓ Ketika penjual ingin tahu "pola normal" atau kebiasaan pelanggan</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">✓ Untuk merencanakan produksi harian yang paling sering terjadi</p>
+          <p style="color: #5C3D1E; font-size: 14px;">✓ Contoh: 25 porsi adalah target biasa, karena lebih sering terjadi!</p>
+         </div>
+         <p style="color: #5C3D1E; line-height: 1.8; margin-top: 12px;"><strong>Strategi Terbaik:</strong> Penjual bisa menggunakan <strong>keduanya!</strong> Produksi modus (25 porsi) sebagai target harian, tapi perhatikan juga median (26,5) untuk fleksibilitas. Jika ada tanda ada penjualan tinggi (hari libur, event), naikkan produksi! 🎯</p>
+         <div class="tip-box">
+          <p style="color: #A07432; font-weight: 600;"><i data-lucide="lightbulb" style="width: 14px; height: 14px; display: inline; vertical-align: text-bottom;"></i> Kombinasi Sempurna:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-top: 6px;"><strong>Hari Biasa:</strong> Produksi modus (25) | <strong>Hari Khusus:</strong> Pertimbangkan median atau lebih (26-30+)</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Q5 -->
+     <div class="guiding-card mb-6" style="background-color: #FFFCF5; border: 2px solid #E8D5B0; padding: 24px;">
+      <div class="flex items-start gap-4 cursor-pointer" onclick="toggleAnswer(this)">
+       <div class="card-number">
+        5️⃣
+       </div>
+       <div style="flex: 1;">
+        <p class="badge mb-3">PEMIKIRAN KRITIS</p>
+        <h3 class="font-heading font-bold text-lg mb-2" style="color: #3B2412;">Bagaimana median dan modus membantu pengambilan keputusan yang lebih baik dibanding hanya melihat rata-rata?</h3>
+        <p style="color: #5C3D1E; line-height: 1.6;">Rata-rata data penjualan: (20+25+30+25+35+25+40+30+25+28) ÷ 10 = 28,3 porsi. Bandingkan dengan median (26,5) dan modus (25). Mana yang lebih berguna untuk penjual?</p>
+       </div><i data-lucide="chevron-down" style="width: 24px; height: 24px; color: #C49144; flex-shrink: 0;"></i>
+      </div>
+      <div class="answer-box mt-4">
+       <div class="answer-content">
+        <div style="background: linear-gradient(135deg, #F5DFA0 0%, #FFFCF5 100%); padding: 20px; border-radius: 8px; border-left: 4px solid #C49144;">
+         <p style="color: #3B2412; font-weight: 600; margin-bottom: 12px;">💡 Jawaban &amp; Penjelasan:</p>
+         <div class="concept-box">
+          <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">📊 Perbandingan Ketiga Ukuran:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;">📈 <strong>Rata-rata (Mean) = 28,3</strong> → Terlalu tinggi!</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;">📊 <strong>Median = 26,5</strong> → Seimbang dan aman</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 12px;">🎯 <strong>Modus = 25</strong> → Pola yang paling sering</p>
+          <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">Mengapa Rata-rata = 28,3 Terlalu Tinggi?</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">Karena ada 1 hari dengan penjualan 40 porsi yang menarik rata-rata ke atas. Jika penjual produksi 28,3 porsi setiap hari:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">• Banyak produk tidak terjual (pemborosan)</p>
+          <p style="color: #5C3D1E; font-size: 14px;">• Biaya produksi meningkat tanpa alasan</p>
+         </div>
+         <div class="concept-box">
+          <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">✓ Mengapa Median &amp; Modus Lebih Baik?</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;"><strong>Median (26,5):</strong> Tidak terlalu dipengaruhi angka 40 yang ekstrem. Lebih realistis!</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 8px;"><strong>Modus (25):</strong> Menunjukkan pola penjualan yang paling terjadi. Paling efisien!</p>
+          <p style="color: #5C3D1E; font-size: 14px;">Penjual bisa menghemat biaya dengan tidak membuang bahan baku!</p>
+         </div>
+         <div class="concept-box">
+          <p style="color: #3B2412; font-weight: 600; margin-bottom: 8px;">🎯 Kesimpulan untuk Pengambilan Keputusan:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">Median dan modus lebih "jujur" menggambarkan realitas data dibanding rata-rata ketika ada nilai ekstrem. Dalam bisnis, ini berarti:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">✓ Keputusan produksi lebih akurat</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-bottom: 6px;">✓ Pemborosan berkurang</p>
+          <p style="color: #5C3D1E; font-size: 14px;">✓ Keuntungan meningkat!</p>
+         </div>
+         <div class="tip-box">
+          <p style="color: #A07432; font-weight: 600;"><i data-lucide="lightbulb" style="width: 14px; height: 14px; display: inline; vertical-align: text-bottom;"></i> Pembelajaran Penting:</p>
+          <p style="color: #5C3D1E; font-size: 14px; margin-top: 6px;">Dalam dunia nyata, jangan percaya rata-rata saja! Selalu periksa median dan modus juga. Tiga ukuran ini bekerja bersama memberikan gambaran lengkap! 📊✨</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Closing -->
+    <div class="animate-fade-in-up rounded-2xl p-8 text-center mb-10" style="background: linear-gradient(135deg, #3B2412 0%, #5C3D1E 100%); color: #FDF6EC;">
+     <div class="flex justify-center mb-4">
+      <i data-lucide="star" style="width: 40px; height: 40px;"></i>
+     </div>
+     <h3 class="font-heading text-2xl font-bold mb-3" id="el-closing-label">Selamat! 🎉</h3>
+     <p class="leading-relaxed mb-4 text-lg" id="el-closing-text">Kamu sudah memahami lima pertanyaan penuntun tentang median dan modus! Sekarang kamu siap untuk menjawab Essential Question dan mengerjakan soal-soal latihan. Ingat, konsep ini berguna bukan hanya untuk ujian, tapi juga untuk membuat keputusan yang lebih cerdas dalam kehidupan sehari-hari! 🚀</p>
+     <p style="color: #D4A574; font-size: 14px; margin-top: 12px;">Lanjut ke Essential Question dan Soal Latihan untuk memperdalam pemahaman mu! 📚</p>
+    </div><!-- Footer -->
+    <div class="animate-fade-in-up text-center">
+     <p class="text-xs" style="color: #B89B6A;">LKPD Matematika Kelas 8 • Statistika • Guiding Questions • Median &amp; Modus</p>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      main_title: "Pertanyaan Penuntun",
+      subtitle: "Memahami Median & Modus Serabi Ngampin",
+      intro_text: "Pertanyaan penuntun (guiding questions) adalah pertanyaan-pertanyaan yang dirancang untuk membimbingmu memahami konsep median dan modus secara bertahap. Setiap pertanyaan akan membantu kamu menggali pemahaman lebih dalam tentang bagaimana kedua konsep ini digunakan dalam kehidupan nyata, khususnya dalam data penjualan Serabi Ngampin. 📊",
+      closing_label: "Selamat! 🎉",
+      closing_text: "Kamu sudah memahami lima pertanyaan penuntun tentang median dan modus! Sekarang kamu siap untuk menjawab Essential Question dan mengerjakan soal-soal latihan. Ingat, konsep ini berguna bukan hanya untuk ujian, tapi juga untuk membuat keputusan yang lebih cerdas dalam kehidupan sehari-hari! 🚀",
+      background_color: "#FDF6EC",
+      surface_color: "#FFFCF5",
+      text_color: "#3B2412",
+      primary_action_color: "#C49144",
+      secondary_action_color: "#5C3D1E",
+      font_family: "Merriweather",
+      font_size: 16
+    };
+
+    function toggleAnswer(header) {
+      const card = header.closest('.guiding-card');
+      const answerBox = card.querySelector('.answer-box');
+      const icon = header.querySelector('i');
+      
+      answerBox.classList.toggle('show');
+      icon.style.transform = answerBox.classList.contains('show') ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function applyConfig(config) {
+      const c = { ...defaultConfig, ...config };
+
+      document.getElementById('el-main-title').textContent = c.main_title;
+      document.getElementById('el-subtitle').textContent = c.subtitle;
+      document.getElementById('el-intro-text').innerHTML = c.intro_text;
+      document.getElementById('el-closing-label').textContent = c.closing_label;
+      document.getElementById('el-closing-text').innerHTML = c.closing_text;
+
+      const wrapper = document.getElementById('app-wrapper');
+      wrapper.style.backgroundColor = c.background_color;
+
+      document.querySelectorAll('.font-heading').forEach(el => {
+        el.style.fontFamily = `${c.font_family}, Georgia, serif`;
+        el.style.color = c.text_color;
+      });
+
+      const base = c.font_size;
+      document.getElementById('el-main-title').style.fontSize = `${base * 2.8}px`;
+      document.getElementById('el-subtitle').style.fontSize = `${base * 1.3}px`;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => applyConfig(config),
+        mapToCapabilities: (config) => {
+          const c = { ...defaultConfig, ...config };
+          const mkColor = (key) => ({
+            get: () => c[key] || defaultConfig[key],
+            set: (v) => { c[key] = v; window.elementSdk.setConfig({ [key]: v }); }
+          });
+          return {
+            recolorables: [
+              mkColor('background_color'),
+              mkColor('surface_color'),
+              mkColor('text_color'),
+              mkColor('primary_action_color'),
+              mkColor('secondary_action_color')
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => c.font_family || defaultConfig.font_family,
+              set: (v) => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+            },
+            fontSizeable: {
+              get: () => c.font_size || defaultConfig.font_size,
+              set: (v) => { c.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+            }
+          };
+        },
+        mapToEditPanelValues: (config) => {
+          const c = { ...defaultConfig, ...config };
+          return new Map([
+            ["main_title", c.main_title],
+            ["subtitle", c.subtitle],
+            ["intro_text", c.intro_text],
+            ["closing_label", c.closing_label],
+            ["closing_text", c.closing_text]
+          ]);
+        }
+      });
+    }
+
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e6836d962d3e789',t:'MTc3NTIyMDc4Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
